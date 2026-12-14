@@ -268,7 +268,7 @@ export function ListSearchDropdown({
             entryLabel={entryLabel}
             options={rgOptions}
             onChange={onChangeWrapper}
-            labelOverride={selected.label as string}
+            labelOverride={(selected?.label as string) ?? ''}
             disabled={disabled ?? false}
             TriggerIcon={TriggerIcon}
             determineEntryIcon={determineEntryIcon}

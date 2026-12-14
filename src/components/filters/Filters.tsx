@@ -2,7 +2,7 @@ import { IconType } from 'react-icons/lib'
 import { MicroSDeckInterop, PluginController, LogController } from '@lib'
 import { STEAM_FEATURES_ID_MAP } from './SteamFeatures'
 import { FaCheckCircle, FaHdd, FaSdCard, FaShoppingCart, FaTrophy, FaUserFriends } from 'react-icons/fa'
-import { IoGrid } from 'react-icons/io5'
+import { IoGrid, IoGridOutline } from 'react-icons/io5'
 import { SiSteam, SiSteamdeck } from 'react-icons/si'
 import {
     FaAward,
@@ -23,6 +23,7 @@ import { LuCombine } from 'react-icons/lu'
 import { CardAndGames } from '@cebbinghaus/microsdeck'
 import { MdNewReleases } from 'react-icons/md'
 import { trans_string as t } from '@utils'
+import { SettingsManager } from '../../state/settings/SettingsManager'
 import {
     SteamAppOverview,
     FilterParams,
@@ -78,7 +79,13 @@ export const FilterDefaultParams: () => { [key in FilterType]: FilterParams<key>
     'install folder': {
         driveName: installFolderStore?.AllInstallFolders?.find(folder => folder.bIsDefaultFolder)?.strDriveName ?? '',
     },
+    'local collection': getFirstLocalCollectionParams(),
 })
+
+function getFirstLocalCollectionParams(): FilterParams<'local collection'> {
+    const [id, localCollection] = Object.entries(SettingsManager.getLocalCollections())[0] ?? []
+    return { id: id ?? '', name: localCollection?.name ?? '' }
+}
 
 /**
  * Dictionary of descriptions for each filter.
@@ -121,6 +128,10 @@ export const FilterDescriptions: () => { [key in FilterType]: string } = () => (
         'DESCRIPTION_INSTALL_FOLDER_FILTER',
         'Selects apps that are installed in a specific Steam Install Folder.'
     ),
+    'local collection': t(
+        'DESCRIPTION_LOCAL_COLLECTION_FILTER',
+        'Selects apps that are in a Local Collection stored on this device.'
+    ),
 })
 
 /**
@@ -152,6 +163,7 @@ export const FilterLabels: () => { [key in FilterType]: string } = () => ({
     'steam features': t('LABEL_STEAM_FEATURES_FILTER', 'Steam Features'),
     'sd card': t('LABEL_SD_CARD_FILTER', 'MicroSD Card'),
     'install folder': t('LABEL_INSTALL_FOLDER_FILTER', 'Install Folder'),
+    'local collection': t('LABEL_LOCAL_COLLECTION_FILTER', 'Local Collection'),
 })
 
 /**
@@ -183,6 +195,7 @@ export const FilterIcons: { [filterType in FilterType]: IconType } = {
     achievements: FaTrophy,
     'sd card': FaSdCard,
     'install folder': FaFolder,
+    'local collection': IoGridOutline,
 }
 
 /**
@@ -203,6 +216,7 @@ export function canBeInverted(filter: TabFilterSettings<FilterType>): boolean {
         case 'achievements':
         case 'sd card':
         case 'install folder':
+        case 'local collection':
             return true
         case 'platform':
         case 'installed':
@@ -236,6 +250,11 @@ export function isValidParams(filter: TabFilterSettings<FilterType>): boolean {
             return (
                 (filter as TabFilterSettings<'collection'>).params.id !== '' &&
                 (filter as TabFilterSettings<'collection'>).params.name !== ''
+            )
+        case 'local collection':
+            return (
+                (filter as TabFilterSettings<'local collection'>).params.id !== '' &&
+                (filter as TabFilterSettings<'local collection'>).params.name !== ''
             )
         case 'friends':
             return (filter as TabFilterSettings<'friends'>).params.friends.length !== 0
@@ -370,6 +389,29 @@ export function validateFilter(filter: TabFilterSettings<FilterType>): Validatio
             return {
                 passed: passed,
                 errors: errors,
+            }
+        }
+        case 'local collection': {
+            const localCollectionFilter = filter as TabFilterSettings<'local collection'>
+            const localCollections = SettingsManager.getLocalCollections()
+
+            if (localCollections[localCollectionFilter.params.id]) {
+                localCollectionFilter.params.name = localCollections[localCollectionFilter.params.id].name
+                return { passed: true, errors: [] }
+            }
+
+            //* try to find local collection by name
+            const updatedId = Object.keys(localCollections).find(
+                id => localCollections[id].name === localCollectionFilter.params.name
+            )
+            if (updatedId) {
+                localCollectionFilter.params.id = updatedId
+                return { passed: true, errors: [] }
+            }
+
+            return {
+                passed: false,
+                errors: [`Local Collection: ${localCollectionFilter.params.name} no longer exists`],
             }
         }
         case 'merge': {
@@ -710,6 +752,9 @@ export class Filter {
             }
 
             return folder.vecApps.some(app => app.nAppID === appOverview.appid)
+        },
+        'local collection': (params: FilterParams<'local collection'>, appOverview: SteamAppOverview) => {
+            return SettingsManager.getLocalCollections()[params.id]?.apps.includes(appOverview.appid) ?? false
         },
     }
 

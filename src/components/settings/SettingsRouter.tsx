@@ -11,6 +11,8 @@ import { FaCog, FaInfoCircle } from 'react-icons/fa'
 import { General } from './General'
 import { About } from './about/About'
 import { Tags } from './tags/Tags'
+import { LocalCollections } from './local-collections/LocalCollections'
+import { IoGridOutline } from 'react-icons/io5'
 
 type RouteEntry = {
     title: string
@@ -61,6 +63,12 @@ export const SettingsRouter = () => {
                 content: <Tags />,
                 route: `${baseRoute}/tags`,
                 icon: <FaTag />,
+            },
+            {
+                title: t('TITLE_SETTINGS_LOCAL_COLLECTIONS', 'Local Collections'),
+                content: <LocalCollections />,
+                route: `${baseRoute}/local-collections`,
+                icon: <IoGridOutline />,
             },
             {
                 title: t('TITLE_SETTINGS_ABOUT', 'About'),

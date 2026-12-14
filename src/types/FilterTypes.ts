@@ -26,6 +26,7 @@ export type FilterType =
     | 'achievements'
     | 'sd card'
     | 'install folder'
+    | 'local collection'
     | 'coming soon'
 
 export type TimeUnit = 'minutes' | 'hours' | 'days'
@@ -88,6 +89,7 @@ export type AchievementsFilterParams = {
 }
 export type SdCardParams = { card: SdCardParamType | string | undefined } //inserted card/ any card/ card uid (undefined value is legacy)
 export type InstallFolderParams = { driveName: string }
+export type LocalCollectionFilterParams = { id: string; name: string }
 
 export type FilterParams<T extends FilterType> = T extends 'collection'
     ? CollectionFilterParams
@@ -139,7 +141,9 @@ export type FilterParams<T extends FilterType> = T extends 'collection'
                                                   ? SdCardParams
                                                   : T extends 'install folder'
                                                     ? InstallFolderParams
-                                                    : never
+                                                    : T extends 'local collection'
+                                                      ? LocalCollectionFilterParams
+                                                      : never
 
 export type TabFilterSettings<T extends FilterType> = {
     type: T

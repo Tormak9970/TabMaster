@@ -270,6 +270,10 @@ const InstallFolderFilterPreview = ({ filter }: FilterPreviewProps<'install fold
     return <FilterPreviewGeneric filter={filter} displayData={filter.params.driveName} isInverted={filter.inverted} />
 }
 
+const LocalCollectionFilterPreview = ({ filter }: FilterPreviewProps<'local collection'>) => {
+    return <FilterPreviewGeneric filter={filter} displayData={filter.params.name} isInverted={filter.inverted} />
+}
+
 /**
  * Generates the preview data for filters in a merge group.
  */
@@ -326,6 +330,8 @@ export const FilterPreview = ({ filter }: FilterPreviewProps<FilterType>) => {
                 return <SDCardFilterPreview filter={filter as TabFilterSettings<'sd card'>} />
             case 'install folder':
                 return <InstallFolderFilterPreview filter={filter as TabFilterSettings<'install folder'>} />
+            case 'local collection':
+                return <LocalCollectionFilterPreview filter={filter as TabFilterSettings<'local collection'>} />
             default:
                 return <Fragment />
         }

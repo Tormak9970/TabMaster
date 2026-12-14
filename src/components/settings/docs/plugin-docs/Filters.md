@@ -28,6 +28,7 @@
     - Steam Features
     - Achievements
     - MicroSD Card (Requires MicroSDeck)
+    - Local Collection
 
 <br/>
 
@@ -409,6 +410,17 @@ Filters apps based on if they are installed in the specified Steam Install Folde
 
 **Example:**<br/>
 <img title="Install Folder Example" src="https://raw.githubusercontent.com/tormak9970/TabMaster/master/assets/filters/docs_install-folder-example.png" />
+
+<br/>
+
+#### Local Collection
+
+**Options:**<br/>
+`local collection` - The local collection to use.
+`inverted` - If true, inverts the filtered apps (exclued apps are now included, and vis versa).
+
+**Behavior:**<br/>
+Filters apps based on if they are included in the local collection. Local collections are only stored on this device and aren't synced to Steam. Apps can be added to them from the game's context menu, or from the Local Collections page in Tab Master's settings.
 
 <br/>
 

@@ -1,7 +1,7 @@
 import { Menu, MenuGroup, MenuItem } from '@decky/ui'
 import { Fragment } from 'react'
 import { presetKeys } from '../../presets/presets'
-import { TabMasterManager } from '@state'
+import { SettingsManager, TabMasterManager } from '@state'
 import { compatCategoryToLabel, steamOSCompatCategoryToLabel } from '../filters/Filters'
 import { trans_string as t, getAppCategoryLabels } from '@utils'
 import { SteamPlatform } from '@types'
@@ -54,6 +54,24 @@ export const PresetMenuItems = ({ tabMasterManager, isMicroSDeckInstalled }: Pre
                                     ))}
                             </MenuGroup>
                         )
+                    case 'local collection': {
+                        const localCollections = Object.entries(SettingsManager.getLocalCollections())
+                        return (
+                            <MenuGroup
+                                label={t('LABEL_LOCAL_COLLECTION', 'Local Collection')}
+                                disabled={localCollections.length === 0}
+                            >
+                                {localCollections.map(([id, { name }]) => (
+                                    <MenuItem
+                                        onClick={() => tabMasterManager.createPresetTab(presetName, name, id, name)}
+                                        {...getActionDescription(name)}
+                                    >
+                                        {name}
+                                    </MenuItem>
+                                ))}
+                            </MenuGroup>
+                        )
+                    }
                     case 'installation':
                         return (
                             <MenuGroup label='Installation'>
