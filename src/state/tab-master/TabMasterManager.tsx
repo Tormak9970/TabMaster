@@ -18,6 +18,7 @@ import {
     LogicalMode,
     TabSettingsDictionary,
     TabSettings,
+    LocalCollectionDict,
 } from '@types'
 import { SettingsManager } from '@state'
 
@@ -175,6 +176,9 @@ export class TabMasterManager {
 
         // * subscribe to tag override changes
         SettingsManager.setTagOverrideReaction(this.tagOverridesReaction.bind(this))
+
+        // * subscribe to local collection changes
+        SettingsManager.setLocalCollectionReaction(this.localCollectionsReaction.bind(this))
 
         // * subscribe to achievement cache changes
         this.addDisposer(
@@ -348,6 +352,40 @@ export class TabMasterManager {
                 ;(tabContainer as CustomTabContainer).buildCollection()
             }
         })
+    }
+
+    /**
+     * Handles updating tabs when the user's local collections change.
+     * @param localCollections The user's local collections.
+     */
+    private localCollectionsReaction(localCollections: LocalCollectionDict) {
+        let renamedAny = false
+
+        this.tabsMap.forEach(tabContainer => {
+            if (!tabContainer.filters) return
+
+            const localCollectionFilters = flattenFilters(tabContainer.filters).filter(
+                filter => filter.type === 'local collection'
+            ) as TabFilterSettings<'local collection'>[]
+
+            localCollectionFilters.forEach(filter => {
+                const localCollection = localCollections[filter.params.id]
+                if (localCollection && localCollection.name !== filter.params.name) {
+                    filter.params.name = localCollection.name
+                    renamedAny = true
+                }
+            })
+
+            if (localCollectionFilters.length > 0 && tabContainer.position > -1) {
+                ;(tabContainer as CustomTabContainer).buildCollection()
+            }
+        })
+
+        if (renamedAny) {
+            this.updateAndSave()
+        } else {
+            this.update()
+        }
     }
 
     /**

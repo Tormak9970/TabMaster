@@ -4,6 +4,7 @@ const leads = ['Travis Lane', 'Jesse Bofill']
 const contributors = [
     'Kernel Panic',
     'CEbbinghaus',
+    'Redeven',
     'Denilson Sá Maia',
     'KennethThomson1212',
     'Simon Ma',

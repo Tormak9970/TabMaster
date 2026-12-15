@@ -2,7 +2,7 @@ import { DialogButton, Dropdown, DropdownOption, Field, Focusable, SingleDropdow
 import { Fragment, useState, useContext } from 'react'
 import { FilterErrorEntry, FilterType, SdCardParamType, TabFilterSettings } from '@types'
 import { FixMergeFilterModal } from '../modals/FixMergeFilterModal'
-import { ErrorPanelTabNameContext } from '@state'
+import { ErrorPanelTabNameContext, SettingsManager } from '@state'
 import { trans_string as t } from '@utils'
 import { GuardedDeleteButton } from '../utils/GuardedDeleteButton'
 
@@ -90,6 +90,71 @@ const CollectionFilterErrorOptions = ({
                         >
                             <Dropdown
                                 rgOptions={collectionDropdownOptions}
+                                selectedOption={filter.params.id}
+                                onChange={onChange}
+                            />
+                        </Focusable>
+                        <Focusable
+                            style={{
+                                marginLeft: '10px',
+                                width: '45px',
+                            }}
+                        >
+                            <FilterErrorDeleteButton
+                                onFilterDelete={onFilterDelete}
+                                numFilters={numFilters}
+                                isMergeGroup={isMergeGroup ?? false}
+                            />
+                        </Focusable>
+                    </Focusable>
+                </div>
+            }
+        />
+    )
+}
+
+/**
+ * The error options for a local collection filter.
+ */
+const LocalCollectionFilterErrorOptions = ({
+    isMergeGroup,
+    numFilters,
+    filter,
+    onFilterUpdate,
+    onFilterDelete,
+}: FilterErrorOptionsProps<'local collection'>) => {
+    const localCollectionDropdownOptions: DropdownOption[] = Object.entries(SettingsManager.getLocalCollections()).map(
+        ([id, localCollection]) => {
+            return { label: localCollection.name, data: id }
+        }
+    )
+
+    function onChange(data: SingleDropdownOption) {
+        const updatedFilter = { ...filter }
+        updatedFilter.params.id = data.data
+        updatedFilter.params.name = data.label as string
+        onFilterUpdate(updatedFilter)
+    }
+
+    return (
+        <Field
+            label={t('LABEL_SELECTED_LOCAL_COLLECTION', 'Selected Local Collection')}
+            description={
+                <div className='filter-entry'>
+                    <Focusable
+                        style={{
+                            width: '100%',
+                            display: 'flex',
+                            flexDirection: 'row',
+                        }}
+                    >
+                        <Focusable
+                            style={{
+                                width: 'calc(100% - 55px)',
+                            }}
+                        >
+                            <Dropdown
+                                rgOptions={localCollectionDropdownOptions}
                                 selectedOption={filter.params.id}
                                 onChange={onChange}
                             />
@@ -325,6 +390,16 @@ export const FilterErrorOptions = ({
                         isMergeGroup={isMergeGroup}
                         numFilters={numFilters}
                         filter={filterCopy as TabFilterSettings<'sd card'>}
+                        onFilterUpdate={onFilterUpdate}
+                        onFilterDelete={onFilterDelete}
+                    />
+                )
+            case 'local collection':
+                return (
+                    <LocalCollectionFilterErrorOptions
+                        isMergeGroup={isMergeGroup}
+                        numFilters={numFilters}
+                        filter={filterCopy as TabFilterSettings<'local collection'>}
                         onFilterUpdate={onFilterUpdate}
                         onFilterDelete={onFilterDelete}
                     />

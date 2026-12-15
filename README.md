@@ -66,6 +66,8 @@ Available Filters:
 - **Platform** - Selects Steam or non-Steam apps.
 - **Deck Compatibility** - Selects apps that have a specific Steam Deck compatibilty status.
 - **SteamOS Compatibility** - Selects apps that have a specific SteamOS compatibilty status.
+- **Machine Compatibility** - Selects apps that have a specific Steam Machine compatibilty status.
+- **Frame Compatibility** - Selects apps that have a specific Steam Frame compatibilty status.
 - **Review Score** - Selects apps that are greater/less than the provided metacritic/steam review score.
 - **Time Played** - Selects apps that have a play time greater/less than the provided time.
 - **Size on Disk** - Selects apps that have an install size greater/less than the provided size.

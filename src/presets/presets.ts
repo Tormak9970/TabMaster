@@ -19,6 +19,20 @@ const presetDefines = {
         }
     },
 
+    'local collection': (localCollectionId: string, localCollectionName: string) => {
+        return {
+            filters: [
+                {
+                    type: 'local collection',
+                    inverted: false,
+                    params: { id: localCollectionId, name: localCollectionName },
+                },
+            ],
+            filtersMode: 'and',
+            categoriesToInclude: IncludeCategories.games,
+        }
+    },
+
     'all games': () => {
         return {
             filters: [
@@ -49,6 +63,22 @@ const presetDefines = {
     'steamos compatibility': (compat: number) => {
         return {
             filters: [{ type: 'steamos compatibility', inverted: false, params: { category: compat } }],
+            filtersMode: 'and',
+            categoriesToInclude: IncludeCategories.games,
+        }
+    },
+
+    'machine compatibility': (compat: number) => {
+        return {
+            filters: [{ type: 'machine compatibility', inverted: false, params: { category: compat } }],
+            filtersMode: 'and',
+            categoriesToInclude: IncludeCategories.games,
+        }
+    },
+
+    'frame compatibility': (compat: number) => {
+        return {
+            filters: [{ type: 'frame compatibility', inverted: false, params: { category: compat } }],
             filtersMode: 'and',
             categoriesToInclude: IncludeCategories.games,
         }
