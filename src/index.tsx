@@ -19,6 +19,7 @@ import {
     LocalizationManager,
 } from '@types'
 import { SettingsRouter } from './components/settings/SettingsRouter'
+import { Patch } from '@decky/ui'
 
 declare global {
     let DeckyPluginLoader: DeckyLoader
@@ -38,7 +39,12 @@ declare global {
 export default definePlugin(() => {
     let libraryPatch: RoutePatch
     let settingsPatch: RoutePatch
-    let appContextMenuPatch: ReturnType<typeof patchAppContextMenu> | undefined
+    let unpatchAppContextMenuPatch: {
+        inner?: Patch
+        outer?: Patch
+        extras?: Patch[]
+        unpatch: () => void
+    }
 
     const tabMasterManager = new TabMasterManager()
     PluginController.setup(tabMasterManager)
@@ -49,7 +55,7 @@ export default definePlugin(() => {
         await tabMasterManager.loadTabs()
         libraryPatch = patchLibrary(tabMasterManager)
         settingsPatch = patchSettings(tabMasterManager)
-        appContextMenuPatch ??= patchAppContextMenu()
+        unpatchAppContextMenuPatch = patchAppContextMenu()
     })
 
     routerHook.addRoute('/tab-master-settings', () => (
@@ -74,7 +80,7 @@ export default definePlugin(() => {
         onDismount: () => {
             routerHook.removePatch('/library', libraryPatch)
             routerHook.removePatch('/settings', settingsPatch)
-            appContextMenuPatch?.unpatch()
+            unpatchAppContextMenuPatch?.unpatch()
             routerHook.removeRoute('/tab-master-settings')
 
             loginUnregisterer.unregister()
