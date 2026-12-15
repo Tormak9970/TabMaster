@@ -134,7 +134,7 @@ export const PresetMenuItems = ({ tabMasterManager, isMicroSDeckInstalled }: Pre
                     case 'machine compatibility':
                         return (
                             <MenuGroup label={t('LABEL_MACHINE_COMPAT_FILTER', 'Machine Compatibility')}>
-                                {[0, 1, 2].map(level => {
+                                {[0, 1, 2, 3].map(level => {
                                     const tabName = steamMachineCompatCategoryToLabel(level)
                                     return (
                                         <MenuItem
@@ -150,7 +150,7 @@ export const PresetMenuItems = ({ tabMasterManager, isMicroSDeckInstalled }: Pre
                     case 'frame compatibility':
                         return (
                             <MenuGroup label={t('LABEL_FRAME_COMPAT_FILTER', 'Frame Compatibility')}>
-                                {[0, 1, 2].map(level => {
+                                {[0, 1, 2, 3].map(level => {
                                     const tabName = steamFrameCompatCategoryToLabel(level)
                                     return (
                                         <MenuItem
