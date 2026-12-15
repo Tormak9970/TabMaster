@@ -9,7 +9,8 @@ const isSleepManager = (modExport: any) => {
     if (modExport?.RegisterForNotifyResumeFromSuspend) return modExport
 }
 
-// Decky Loader versions older than the one bundling @decky/ui 5 don't provide findVar.
+// TODO: Remove this once latest beta (Nov 2026) hits stable
+//       Older Decky Loader versions don't provide findVar.
 export const sleepManager = (
     typeof findVar === 'function' ? findVar(isSleepManager) : findModuleExport(isSleepManager)
 ) as SleepManager | undefined
