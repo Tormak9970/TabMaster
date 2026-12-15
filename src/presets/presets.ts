@@ -54,6 +54,22 @@ const presetDefines = {
         }
     },
 
+    'machine compatibility': (compat: number) => {
+        return {
+            filters: [{ type: 'machine compatibility', inverted: false, params: { category: compat } }],
+            filtersMode: 'and',
+            categoriesToInclude: IncludeCategories.games,
+        }
+    },
+
+    'frame compatibility': (compat: number) => {
+        return {
+            filters: [{ type: 'frame compatibility', inverted: false, params: { category: compat } }],
+            filtersMode: 'and',
+            categoriesToInclude: IncludeCategories.games,
+        }
+    },
+
     platform: (platform: SteamPlatform) => {
         return {
             filters: [{ type: 'platform', inverted: false, params: { platform: platform } }],

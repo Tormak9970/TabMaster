@@ -16,7 +16,12 @@ import { MdApps } from 'react-icons/md'
 import { IoGrid } from 'react-icons/io5'
 import { IconType } from 'react-icons/lib'
 
-import { compatCategoryToLabel, steamOSCompatCategoryToLabel } from './Filters'
+import {
+    compatCategoryToLabel,
+    steamFrameCompatCategoryToLabel,
+    steamMachineCompatCategoryToLabel,
+    steamOSCompatCategoryToLabel,
+} from './Filters'
 import { TabMasterContextProvider, useTabMasterContext } from '@state'
 import { ModeMultiSelect } from '../multi-selects/ModeMultiSelect'
 import { EditMergeFilterModal } from '../modals/EditMergeFilterModal'
@@ -496,7 +501,7 @@ const DeckCompatFilterOptions = ({
 }
 
 /**
- * The options for a deck compatibility filter.
+ * The options for a steamOS compatibility filter.
  */
 const SteamOSCompatFilterOptions = ({
     index,
@@ -523,6 +528,76 @@ const SteamOSCompatFilterOptions = ({
                 <Dropdown
                     rgOptions={dropdownOptions}
                     selectedOption={(filter as TabFilterSettings<'steamos compatibility'>).params.category}
+                    onChange={onChange}
+                />
+            }
+        />
+    )
+}
+
+/**
+ * The options for a steammachine compatibility filter.
+ */
+const SteamMachineCompatFilterOptions = ({
+    index,
+    setContainingGroupFilters,
+    filter,
+    containingGroupFilters,
+}: FilterOptionsProps<'machine compatibility'>) => {
+    const dropdownOptions: DropdownOption[] = [0, 1, 2].map(level => {
+        return { label: steamMachineCompatCategoryToLabel(level), data: level }
+    })
+
+    function onChange(selected: DropdownOption) {
+        const updatedFilter = { ...filter }
+        updatedFilter.params.category = selected.data
+        const updatedFilters = [...containingGroupFilters]
+        updatedFilters[index] = updatedFilter
+        setContainingGroupFilters(updatedFilters)
+    }
+
+    return (
+        <Field
+            label={t('LABEL_SELECTED_COMPATIBILITY', 'Selected Compatibility')}
+            description={
+                <Dropdown
+                    rgOptions={dropdownOptions}
+                    selectedOption={(filter as TabFilterSettings<'machine compatibility'>).params.category}
+                    onChange={onChange}
+                />
+            }
+        />
+    )
+}
+
+/**
+ * The options for a steam frame compatibility filter.
+ */
+const SteamFrameCompatFilterOptions = ({
+    index,
+    setContainingGroupFilters,
+    filter,
+    containingGroupFilters,
+}: FilterOptionsProps<'frame compatibility'>) => {
+    const dropdownOptions: DropdownOption[] = [0, 1, 2].map(level => {
+        return { label: steamFrameCompatCategoryToLabel(level), data: level }
+    })
+
+    function onChange(selected: DropdownOption) {
+        const updatedFilter = { ...filter }
+        updatedFilter.params.category = selected.data
+        const updatedFilters = [...containingGroupFilters]
+        updatedFilters[index] = updatedFilter
+        setContainingGroupFilters(updatedFilters)
+    }
+
+    return (
+        <Field
+            label={t('LABEL_SELECTED_COMPATIBILITY', 'Selected Compatibility')}
+            description={
+                <Dropdown
+                    rgOptions={dropdownOptions}
+                    selectedOption={(filter as TabFilterSettings<'frame compatibility'>).params.category}
                     onChange={onChange}
                 />
             }
@@ -1189,6 +1264,24 @@ export const FilterOptions = ({
                     <SteamOSCompatFilterOptions
                         index={index}
                         filter={filterCopy as TabFilterSettings<'steamos compatibility'>}
+                        containingGroupFilters={containingGroupFilters}
+                        setContainingGroupFilters={setContainingGroupFilters}
+                    />
+                )
+            case 'machine compatibility':
+                return (
+                    <SteamMachineCompatFilterOptions
+                        index={index}
+                        filter={filterCopy as TabFilterSettings<'machine compatibility'>}
+                        containingGroupFilters={containingGroupFilters}
+                        setContainingGroupFilters={setContainingGroupFilters}
+                    />
+                )
+            case 'frame compatibility':
+                return (
+                    <SteamFrameCompatFilterOptions
+                        index={index}
+                        filter={filterCopy as TabFilterSettings<'frame compatibility'>}
                         containingGroupFilters={containingGroupFilters}
                         setContainingGroupFilters={setContainingGroupFilters}
                     />

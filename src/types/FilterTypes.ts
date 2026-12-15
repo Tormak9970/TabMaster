@@ -13,6 +13,8 @@ export type FilterType =
     | 'platform'
     | 'deck compatibility'
     | 'steamos compatibility'
+    | 'machine compatibility'
+    | 'frame compatibility'
     | 'review score'
     | 'time played'
     | 'size on disk'
@@ -60,6 +62,8 @@ export type MergeFilterParams = { filters: TabFilterSettings<FilterType>[]; mode
 export type PlatformFilterParams = { platform: SteamPlatform }
 export type DeckCompatFilterParams = { category: number }
 export type SteamOSCompatFilterParams = { category: number }
+export type MachineCompatFilterParams = { category: number }
+export type FrameCompatFilterParams = { category: number }
 export type ReviewScoreFilterParams = { scoreThreshold: number; condition: ThresholdCondition; type: ReviewScoreType }
 export type TimePlayedFilterParams = { timeThreshold: number; condition: ThresholdCondition; units: TimeUnit }
 export type SizeOnDiskFilterParams = { gbThreshold: number; condition: ThresholdCondition }
@@ -111,35 +115,39 @@ export type FilterParams<T extends FilterType> = T extends 'collection'
                       ? DeckCompatFilterParams
                       : T extends 'steamos compatibility'
                         ? SteamOSCompatFilterParams
-                        : T extends 'review score'
-                          ? ReviewScoreFilterParams
-                          : T extends 'time played'
-                            ? TimePlayedFilterParams
-                            : T extends 'size on disk'
-                              ? SizeOnDiskFilterParams
-                              : T extends 'release date'
-                                ? ReleaseDateFilterParams
-                                : T extends 'purchase date'
-                                  ? PurchaseDateFilterParams
-                                  : T extends 'last played'
-                                    ? LastPlayedFilterParams
-                                    : T extends 'family sharing'
-                                      ? FamilySharingFilterParams
-                                      : T extends 'demo'
-                                        ? DemoFilterParams
-                                        : T extends 'coming soon'
-                                          ? ComingSoonParams
-                                          : T extends 'streamable'
-                                            ? StreamableFilterParams
-                                            : T extends 'steam features'
-                                              ? SteamFeaturesFilterParams
-                                              : T extends 'achievements'
-                                                ? AchievementsFilterParams
-                                                : T extends 'sd card'
-                                                  ? SdCardParams
-                                                  : T extends 'install folder'
-                                                    ? InstallFolderParams
-                                                    : never
+                        : T extends 'machine compatibility'
+                          ? MachineCompatFilterParams
+                          : T extends 'frame compatibility'
+                            ? FrameCompatFilterParams
+                            : T extends 'review score'
+                              ? ReviewScoreFilterParams
+                              : T extends 'time played'
+                                ? TimePlayedFilterParams
+                                : T extends 'size on disk'
+                                  ? SizeOnDiskFilterParams
+                                  : T extends 'release date'
+                                    ? ReleaseDateFilterParams
+                                    : T extends 'purchase date'
+                                      ? PurchaseDateFilterParams
+                                      : T extends 'last played'
+                                        ? LastPlayedFilterParams
+                                        : T extends 'family sharing'
+                                          ? FamilySharingFilterParams
+                                          : T extends 'demo'
+                                            ? DemoFilterParams
+                                            : T extends 'coming soon'
+                                              ? ComingSoonParams
+                                              : T extends 'streamable'
+                                                ? StreamableFilterParams
+                                                : T extends 'steam features'
+                                                  ? SteamFeaturesFilterParams
+                                                  : T extends 'achievements'
+                                                    ? AchievementsFilterParams
+                                                    : T extends 'sd card'
+                                                      ? SdCardParams
+                                                      : T extends 'install folder'
+                                                        ? InstallFolderParams
+                                                        : never
 
 export type TabFilterSettings<T extends FilterType> = {
     type: T
