@@ -1,10 +1,16 @@
-import { findVar } from '@decky/ui'
+import { findModuleExport, findVar } from '@decky/ui'
 import { Unregisterer } from '@types'
 
 interface SleepManager {
     RegisterForNotifyResumeFromSuspend: (cb: () => void) => Unregisterer
 }
 
-export const sleepManager = findVar(modExport => {
+const isSleepManager = (modExport: any) => {
     if (modExport?.RegisterForNotifyResumeFromSuspend) return modExport
-}) as SleepManager | undefined
+}
+
+// TODO: Remove this once latest beta (Nov 2026) hits stable
+//       Older Decky Loader versions don't provide findVar.
+export const sleepManager = (
+    typeof findVar === 'function' ? findVar(isSleepManager) : findModuleExport(isSleepManager)
+) as SleepManager | undefined

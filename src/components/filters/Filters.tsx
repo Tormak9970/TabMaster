@@ -2,7 +2,7 @@ import { IconType } from 'react-icons/lib'
 import { MicroSDeckInterop, PluginController, LogController } from '@lib'
 import { STEAM_FEATURES_ID_MAP } from './SteamFeatures'
 import { FaCheckCircle, FaHdd, FaSdCard, FaShoppingCart, FaTrophy, FaUserFriends } from 'react-icons/fa'
-import { IoGrid } from 'react-icons/io5'
+import { IoGrid, IoGridOutline } from 'react-icons/io5'
 import { SiSteam, SiSteamdeck } from 'react-icons/si'
 import {
     FaAward,
@@ -23,6 +23,7 @@ import { LuCombine } from 'react-icons/lu'
 import { CardAndGames } from '@cebbinghaus/microsdeck'
 import { MdNewReleases } from 'react-icons/md'
 import { trans_string as t } from '@utils'
+import { SettingsManager } from '../../state/settings/SettingsManager'
 import {
     SteamAppOverview,
     FilterParams,
@@ -62,6 +63,8 @@ export const FilterDefaultParams: () => { [key in FilterType]: FilterParams<key>
     platform: { platform: 'steam' },
     'deck compatibility': { category: 3 },
     'steamos compatibility': { category: 2 },
+    'machine compatibility': { category: 3 },
+    'frame compatibility': { category: 3 },
     'review score': { scoreThreshold: 50, condition: 'above', type: 'metacritic' },
     'time played': { timeThreshold: 60, condition: 'above', units: 'minutes' },
     'size on disk': { gbThreshold: 10, condition: 'above' },
@@ -78,7 +81,13 @@ export const FilterDefaultParams: () => { [key in FilterType]: FilterParams<key>
     'install folder': {
         driveName: installFolderStore?.AllInstallFolders?.find(folder => folder.bIsDefaultFolder)?.strDriveName ?? '',
     },
+    'local collection': getFirstLocalCollectionParams(),
 })
+
+function getFirstLocalCollectionParams(): FilterParams<'local collection'> {
+    const [id, localCollection] = Object.entries(SettingsManager.getLocalCollections())[0] ?? []
+    return { id: id ?? '', name: localCollection?.name ?? '' }
+}
 
 /**
  * Dictionary of descriptions for each filter.
@@ -98,8 +107,16 @@ export const FilterDescriptions: () => { [key in FilterType]: string } = () => (
         'Selects apps that have a specific Steam Deck compatibilty status.'
     ),
     'steamos compatibility': t(
-        'DESCRIPTION_MACHINE_COMPAT_FILTER',
+        'DESCRIPTION_STEAMOS_COMPAT_FILTER',
         'Selects apps that have a specific SteamOS compatibilty status.'
+    ),
+    'machine compatibility': t(
+        'DESCRIPTION_MACHINE_COMPAT_FILTER',
+        'Selects apps that have a specific Steam Machine compatibilty status.'
+    ),
+    'frame compatibility': t(
+        'DESCRIPTION_FRAME_COMPAT_FILTER',
+        'Selects apps that have a specific Steam Frame compatibilty status.'
     ),
     'review score': t('DESCRIPTION_REVIEW_FILTER', 'Selects apps based on their metacritic/steam review score.'),
     'time played': t('DESCRIPTION_TIME_PLAYED_FILTER', 'Selects apps based on your play time.'),
@@ -121,6 +138,10 @@ export const FilterDescriptions: () => { [key in FilterType]: string } = () => (
         'DESCRIPTION_INSTALL_FOLDER_FILTER',
         'Selects apps that are installed in a specific Steam Install Folder.'
     ),
+    'local collection': t(
+        'DESCRIPTION_LOCAL_COLLECTION_FILTER',
+        'Selects apps that are in a Local Collection stored on this device.'
+    ),
 })
 
 /**
@@ -137,7 +158,9 @@ export const FilterLabels: () => { [key in FilterType]: string } = () => ({
     merge: t('LABEL_MERGE_FILTER', 'Merge'),
     platform: t('LABEL_PLATFORM_FILTER', 'Platform'),
     'deck compatibility': t('LABEL_DECK_COMPAT_FILTER', 'Deck Compatibility'),
-    'steamos compatibility': t('LABEL_MACHINE_COMPAT_FILTER', 'SteamOS Compatibility'),
+    'steamos compatibility': t('LABEL_STEAMOS_COMPAT_FILTER', 'SteamOS Compatibility'),
+    'machine compatibility': t('LABEL_MACHINE_COMPAT_FILTER', 'Steam Machine Compatibility'),
+    'frame compatibility': t('LABEL_FRAME_COMPAT_FILTER', 'Steam Frame Compatibility'),
     'review score': t('LABEL_REVIEW_FILTER', 'Review Score'),
     'time played': t('LABEL_TIME_PLAYED_FILTER', 'Time Played'),
     'size on disk': t('LABEL_SIZE_ON_DISK_FILTER', 'Size On Disk'),
@@ -152,6 +175,7 @@ export const FilterLabels: () => { [key in FilterType]: string } = () => ({
     'steam features': t('LABEL_STEAM_FEATURES_FILTER', 'Steam Features'),
     'sd card': t('LABEL_SD_CARD_FILTER', 'MicroSD Card'),
     'install folder': t('LABEL_INSTALL_FOLDER_FILTER', 'Install Folder'),
+    'local collection': t('LABEL_LOCAL_COLLECTION_FILTER', 'Local Collection'),
 })
 
 /**
@@ -169,6 +193,8 @@ export const FilterIcons: { [filterType in FilterType]: IconType } = {
     platform: FaSteam,
     'deck compatibility': SiSteamdeck,
     'steamos compatibility': SiSteam,
+    'machine compatibility': SiSteam,
+    'frame compatibility': SiSteam,
     'review score': FaAward,
     'time played': FaRegClock,
     'size on disk': FaHdd,
@@ -183,6 +209,7 @@ export const FilterIcons: { [filterType in FilterType]: IconType } = {
     achievements: FaTrophy,
     'sd card': FaSdCard,
     'install folder': FaFolder,
+    'local collection': IoGridOutline,
 }
 
 /**
@@ -199,10 +226,13 @@ export function canBeInverted(filter: TabFilterSettings<FilterType>): boolean {
         case 'merge':
         case 'deck compatibility':
         case 'steamos compatibility':
+        case 'machine compatibility':
+        case 'frame compatibility':
         case 'steam features':
         case 'achievements':
         case 'sd card':
         case 'install folder':
+        case 'local collection':
             return true
         case 'platform':
         case 'installed':
@@ -237,6 +267,11 @@ export function isValidParams(filter: TabFilterSettings<FilterType>): boolean {
                 (filter as TabFilterSettings<'collection'>).params.id !== '' &&
                 (filter as TabFilterSettings<'collection'>).params.name !== ''
             )
+        case 'local collection':
+            return (
+                (filter as TabFilterSettings<'local collection'>).params.id !== '' &&
+                (filter as TabFilterSettings<'local collection'>).params.name !== ''
+            )
         case 'friends':
             return (filter as TabFilterSettings<'friends'>).params.friends.length !== 0
         case 'tags':
@@ -262,6 +297,8 @@ export function isValidParams(filter: TabFilterSettings<FilterType>): boolean {
         case 'platform':
         case 'deck compatibility':
         case 'steamos compatibility':
+        case 'machine compatibility':
+        case 'frame compatibility':
         case 'review score':
         case 'time played':
         case 'demo':
@@ -308,6 +345,46 @@ export function steamOSCompatCategoryToLabel(category: number): string {
             return t('SteamOS_CategoryLabel_Unsupported', 'Unsupported', true)
         case 2:
             return t('SteamOS_CategoryLabel_Compatible', 'Compatible', true)
+        default:
+            return ''
+    }
+}
+
+/**
+ * Gets the label for a provided Steam Machine verified category.
+ * @param category The category to get the label for.
+ * @returns The label of the provided category.
+ */
+export function steamMachineCompatCategoryToLabel(category: number): string {
+    switch (category) {
+        case 0:
+            return t('STEAM_MACHINE_UNKNOWN', 'Unknown', true)
+        case 1:
+            return t('STEAM_MACHINE_UNSUPPORTED', 'Unsupported', false)
+        case 2:
+            return t('STEAM_MACHINE_PLAYABLE', 'Playable', false)
+        case 3:
+            return t('STEAM_MACHINE_VERIFIED', 'Verified', false)
+        default:
+            return ''
+    }
+}
+
+/**
+ * Gets the label for a provided Steam Frame verified category.
+ * @param category The category to get the label for.
+ * @returns The label of the provided category.
+ */
+export function steamFrameCompatCategoryToLabel(category: number): string {
+    switch (category) {
+        case 0:
+            return t('STEAM_FRAME_UNKNOWN', 'Unknown', false)
+        case 1:
+            return t('STEAM_FRAME_UNSUPPORTED', 'Unsupported', false)
+        case 2:
+            return t('STEAM_FRAME_PLAYABLE', 'Playable', false)
+        case 3:
+            return t('STEAM_FRAME_VERIFIED', 'Verified', false)
         default:
             return ''
     }
@@ -370,6 +447,29 @@ export function validateFilter(filter: TabFilterSettings<FilterType>): Validatio
             return {
                 passed: passed,
                 errors: errors,
+            }
+        }
+        case 'local collection': {
+            const localCollectionFilter = filter as TabFilterSettings<'local collection'>
+            const localCollections = SettingsManager.getLocalCollections()
+
+            if (localCollections[localCollectionFilter.params.id]) {
+                localCollectionFilter.params.name = localCollections[localCollectionFilter.params.id].name
+                return { passed: true, errors: [] }
+            }
+
+            //* try to find local collection by name
+            const updatedId = Object.keys(localCollections).find(
+                id => localCollections[id].name === localCollectionFilter.params.name
+            )
+            if (updatedId) {
+                localCollectionFilter.params.id = updatedId
+                return { passed: true, errors: [] }
+            }
+
+            return {
+                passed: false,
+                errors: [`Local Collection: ${localCollectionFilter.params.name} no longer exists`],
             }
         }
         case 'merge': {
@@ -599,6 +699,12 @@ export class Filter {
         'steamos compatibility': (params: FilterParams<'steamos compatibility'>, appOverview: SteamAppOverview) => {
             return getSteamOSCompatCategory(appOverview) === params.category
         },
+        'machine compatibility': (params: FilterParams<'machine compatibility'>, appOverview: SteamAppOverview) => {
+            return appOverview.steam_machine_compat_category === params.category
+        },
+        'frame compatibility': (params: FilterParams<'frame compatibility'>, appOverview: SteamAppOverview) => {
+            return appOverview.steam_frame_compat_category === params.category
+        },
         'review score': (params: FilterParams<'review score'>, appOverview: SteamAppOverview) => {
             const score = params.type === 'metacritic' ? appOverview.metacritic_score : appOverview.review_percentage
             return params.condition === 'above' ? score >= params.scoreThreshold : score <= params.scoreThreshold
@@ -710,6 +816,9 @@ export class Filter {
             }
 
             return folder.vecApps.some(app => app.nAppID === appOverview.appid)
+        },
+        'local collection': (params: FilterParams<'local collection'>, appOverview: SteamAppOverview) => {
+            return SettingsManager.getLocalCollections()[params.id]?.apps.includes(appOverview.appid) ?? false
         },
     }
 

@@ -14,6 +14,8 @@
     - Platform
     - Deck Compatibility
     - SteamOS Compatibility
+    - Machine Compatibility
+    - Frame Compatibility
     - Regex
     - Merge
     - Platform
@@ -28,6 +30,7 @@
     - Steam Features
     - Achievements
     - MicroSD Card (Requires MicroSDeck)
+    - Local Collection
 
 <br/>
 
@@ -205,10 +208,38 @@ Filters apps based on their Steam Deck compatability.
 `inverted` - If true, inverts the filtered apps (exclued apps are now included, and vis versa).
 
 **Behavior:**<br/>
-Filters apps based on their SteamOS Deck compatability.
+Filters apps based on their SteamOS compatability.
 
 **Example:**<br/>
 <img title="SteamOS Compat Example" src="https://raw.githubusercontent.com/tormak9970/TabMaster/master/assets/filters/docs_SteamOS-compat-example.png" />
+
+<br/>
+
+#### Machine Compatability
+
+**Options:**<br/>
+`compatability level` - The desired compatability level, either "Compatible", "Unsupported", or "Unkown".
+`inverted` - If true, inverts the filtered apps (exclued apps are now included, and vis versa).
+
+**Behavior:**<br/>
+Filters apps based on their Steam Machine compatability.
+
+**Example:**<br/>
+I don't have a machine to get a picture of this.
+
+<br/>
+
+#### Frame Compatability
+
+**Options:**<br/>
+`compatability level` - The desired compatability level, either "Compatible", "Unsupported", or "Unkown".
+`inverted` - If true, inverts the filtered apps (exclued apps are now included, and vis versa).
+
+**Behavior:**<br/>
+Filters apps based on their Frame compatability.
+
+**Example:**<br/>
+I don't have a Steam Frame to get a picture of this.
 
 <br/>
 
@@ -409,6 +440,17 @@ Filters apps based on if they are installed in the specified Steam Install Folde
 
 **Example:**<br/>
 <img title="Install Folder Example" src="https://raw.githubusercontent.com/tormak9970/TabMaster/master/assets/filters/docs_install-folder-example.png" />
+
+<br/>
+
+#### Local Collection
+
+**Options:**<br/>
+`local collection` - The local collection to use.
+`inverted` - If true, inverts the filtered apps (exclued apps are now included, and vis versa).
+
+**Behavior:**<br/>
+Filters apps based on if they are included in the local collection. Local collections are only stored on this device and aren't synced to Steam. Apps can be added to them from the game's context menu, or from the Local Collections page in Tab Master's settings.
 
 <br/>
 

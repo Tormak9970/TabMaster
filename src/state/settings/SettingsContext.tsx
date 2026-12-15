@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react'
-import { TagOverrideDict } from '@types'
+import { LocalCollectionDict, TagOverrideDict } from '@types'
 import { SettingsManager } from './SettingsManager'
 
 interface SettingsContextProviderProps {
@@ -9,24 +9,29 @@ interface SettingsContextProviderProps {
 interface SettingsManagerData {
     tagOverrides: TagOverrideDict
     setTagOverrides: (overrides: TagOverrideDict) => Promise<void | Error>
+    localCollections: LocalCollectionDict
+    setLocalCollections: (localCollections: LocalCollectionDict) => Promise<void | Error>
 }
 interface SettingsContextType extends SettingsManagerData {}
 
 const SettingsContext = createContext<SettingsContextType>(null as any)
 export const useSettingsContext = () => useContext(SettingsContext)
 
-export const SettingsContextProvider = ({ children }: SettingsContextProviderProps) => {
-    const [publicState, setPublicState] = useState<SettingsManagerData>({
+function getPublicState(): SettingsManagerData {
+    return {
         tagOverrides: SettingsManager.getTagOverrides(),
         setTagOverrides: overrides => SettingsManager.setTagOverrides(overrides),
-    })
+        localCollections: SettingsManager.getLocalCollections(),
+        setLocalCollections: localCollections => SettingsManager.setLocalCollections(localCollections),
+    }
+}
+
+export const SettingsContextProvider = ({ children }: SettingsContextProviderProps) => {
+    const [publicState, setPublicState] = useState<SettingsManagerData>(getPublicState())
 
     useEffect(() => {
         function onUpdate() {
-            setPublicState({
-                tagOverrides: SettingsManager.getTagOverrides(),
-                setTagOverrides: overrides => SettingsManager.setTagOverrides(overrides),
-            })
+            setPublicState(getPublicState())
         }
 
         SettingsManager.eventBus.addEventListener('stateUpdate', onUpdate)

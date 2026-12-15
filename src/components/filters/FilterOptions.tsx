@@ -13,11 +13,16 @@ import React, { Fragment, useState, useMemo } from 'react'
 import { FaTag, FaTags, FaUser, FaListCheck, FaSteam, FaStar, FaFolder } from 'react-icons/fa6'
 import { FaUserFriends } from 'react-icons/fa'
 import { MdApps } from 'react-icons/md'
-import { IoGrid } from 'react-icons/io5'
+import { IoGrid, IoGridOutline } from 'react-icons/io5'
 import { IconType } from 'react-icons/lib'
 
-import { compatCategoryToLabel, steamOSCompatCategoryToLabel } from './Filters'
-import { TabMasterContextProvider, useTabMasterContext } from '@state'
+import {
+    compatCategoryToLabel,
+    steamFrameCompatCategoryToLabel,
+    steamMachineCompatCategoryToLabel,
+    steamOSCompatCategoryToLabel,
+} from './Filters'
+import { SettingsManager, TabMasterContextProvider, useTabMasterContext } from '@state'
 import { ModeMultiSelect } from '../multi-selects/ModeMultiSelect'
 import { EditMergeFilterModal } from '../modals/EditMergeFilterModal'
 import { MultiSelect } from '../multi-selects/MultiSelect'
@@ -109,6 +114,62 @@ const CollectionFilterOptions = ({
                     onChange={onChange}
                     TriggerIcon={IoGrid}
                     determineEntryIcon={getCollectionIcon}
+                />
+            }
+        />
+    )
+}
+
+/**
+ * The options for a local collection filter.
+ */
+const LocalCollectionFilterOptions = ({
+    index,
+    setContainingGroupFilters,
+    filter,
+    containingGroupFilters,
+}: FilterOptionsProps<'local collection'>) => {
+    const localCollectionDropdownOptions: SingleDropdownOption[] = Object.entries(
+        SettingsManager.getLocalCollections()
+    ).map(([id, localCollection]) => {
+        return {
+            label: localCollection.name,
+            data: id,
+        }
+    })
+
+    function onChange(data: SingleDropdownOption) {
+        const updatedFilter = { ...filter }
+        updatedFilter.params.id = data.data
+        updatedFilter.params.name = data.label as string
+        const updatedFilters = [...containingGroupFilters]
+        updatedFilters[index] = updatedFilter
+        setContainingGroupFilters(updatedFilters)
+    }
+
+    if (localCollectionDropdownOptions.length === 0) {
+        return (
+            <Field
+                label={t('LABEL_SELECTED_LOCAL_COLLECTION', 'Selected Local Collection')}
+                description={t(
+                    'MESSAGE_NO_LOCAL_COLLECTIONS',
+                    "You don't have any Local Collections yet. Create one from a game's context menu or in Tab Master's settings."
+                )}
+            />
+        )
+    }
+
+    return (
+        <Field
+            label={t('LABEL_SELECTED_LOCAL_COLLECTION', 'Selected Local Collection')}
+            description={
+                <ListSearchDropdown
+                    entryLabel={t('LABEL_LOCAL_COLLECTIONS', 'Local Collections')}
+                    rgOptions={localCollectionDropdownOptions}
+                    selectedOption={filter.params.id}
+                    onChange={onChange}
+                    TriggerIcon={IoGridOutline}
+                    determineEntryIcon={() => IoGridOutline}
                 />
             }
         />
@@ -496,7 +557,7 @@ const DeckCompatFilterOptions = ({
 }
 
 /**
- * The options for a deck compatibility filter.
+ * The options for a steamOS compatibility filter.
  */
 const SteamOSCompatFilterOptions = ({
     index,
@@ -523,6 +584,76 @@ const SteamOSCompatFilterOptions = ({
                 <Dropdown
                     rgOptions={dropdownOptions}
                     selectedOption={(filter as TabFilterSettings<'steamos compatibility'>).params.category}
+                    onChange={onChange}
+                />
+            }
+        />
+    )
+}
+
+/**
+ * The options for a steammachine compatibility filter.
+ */
+const SteamMachineCompatFilterOptions = ({
+    index,
+    setContainingGroupFilters,
+    filter,
+    containingGroupFilters,
+}: FilterOptionsProps<'machine compatibility'>) => {
+    const dropdownOptions: DropdownOption[] = [0, 1, 2].map(level => {
+        return { label: steamMachineCompatCategoryToLabel(level), data: level }
+    })
+
+    function onChange(selected: DropdownOption) {
+        const updatedFilter = { ...filter }
+        updatedFilter.params.category = selected.data
+        const updatedFilters = [...containingGroupFilters]
+        updatedFilters[index] = updatedFilter
+        setContainingGroupFilters(updatedFilters)
+    }
+
+    return (
+        <Field
+            label={t('LABEL_SELECTED_COMPATIBILITY', 'Selected Compatibility')}
+            description={
+                <Dropdown
+                    rgOptions={dropdownOptions}
+                    selectedOption={(filter as TabFilterSettings<'machine compatibility'>).params.category}
+                    onChange={onChange}
+                />
+            }
+        />
+    )
+}
+
+/**
+ * The options for a steam frame compatibility filter.
+ */
+const SteamFrameCompatFilterOptions = ({
+    index,
+    setContainingGroupFilters,
+    filter,
+    containingGroupFilters,
+}: FilterOptionsProps<'frame compatibility'>) => {
+    const dropdownOptions: DropdownOption[] = [0, 1, 2].map(level => {
+        return { label: steamFrameCompatCategoryToLabel(level), data: level }
+    })
+
+    function onChange(selected: DropdownOption) {
+        const updatedFilter = { ...filter }
+        updatedFilter.params.category = selected.data
+        const updatedFilters = [...containingGroupFilters]
+        updatedFilters[index] = updatedFilter
+        setContainingGroupFilters(updatedFilters)
+    }
+
+    return (
+        <Field
+            label={t('LABEL_SELECTED_COMPATIBILITY', 'Selected Compatibility')}
+            description={
+                <Dropdown
+                    rgOptions={dropdownOptions}
+                    selectedOption={(filter as TabFilterSettings<'frame compatibility'>).params.category}
                     onChange={onChange}
                 />
             }
@@ -1193,6 +1324,24 @@ export const FilterOptions = ({
                         setContainingGroupFilters={setContainingGroupFilters}
                     />
                 )
+            case 'machine compatibility':
+                return (
+                    <SteamMachineCompatFilterOptions
+                        index={index}
+                        filter={filterCopy as TabFilterSettings<'machine compatibility'>}
+                        containingGroupFilters={containingGroupFilters}
+                        setContainingGroupFilters={setContainingGroupFilters}
+                    />
+                )
+            case 'frame compatibility':
+                return (
+                    <SteamFrameCompatFilterOptions
+                        index={index}
+                        filter={filterCopy as TabFilterSettings<'frame compatibility'>}
+                        containingGroupFilters={containingGroupFilters}
+                        setContainingGroupFilters={setContainingGroupFilters}
+                    />
+                )
             case 'review score':
                 return (
                     <ReviewScoreFilterOptions
@@ -1315,6 +1464,15 @@ export const FilterOptions = ({
                     <InstallFolderFilterOptions
                         index={index}
                         filter={filterCopy as TabFilterSettings<'install folder'>}
+                        containingGroupFilters={containingGroupFilters}
+                        setContainingGroupFilters={setContainingGroupFilters}
+                    />
+                )
+            case 'local collection':
+                return (
+                    <LocalCollectionFilterOptions
+                        index={index}
+                        filter={filterCopy as TabFilterSettings<'local collection'>}
                         containingGroupFilters={containingGroupFilters}
                         setContainingGroupFilters={setContainingGroupFilters}
                     />

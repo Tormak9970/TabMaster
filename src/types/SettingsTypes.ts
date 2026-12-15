@@ -17,3 +17,10 @@ export type TagOverride = {
  * }
  */
 export type TagOverrideDict = Record<string, TagOverride>
+
+export type LocalCollection = {
+    name: string
+    apps: number[]
+}
+
+export type LocalCollectionDict = Record<string, LocalCollection>

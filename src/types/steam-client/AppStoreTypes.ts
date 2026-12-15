@@ -116,6 +116,8 @@ export type SteamAppOverview = {
     appid: number
     display_name: string
     steam_deck_compat_category: number
+    steam_machine_compat_category: number
+    steam_frame_compat_category: number
     size_on_disk: string | undefined // can use the type of this to determine if an app is installed!
     association: { type: number; name: string }[]
     canonicalAppType: number

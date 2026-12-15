@@ -10,7 +10,9 @@
 - **Merge**<br/><img src="./assets/filters/docs_merge-example.png" width="600" />
 - **Platform**<br/><img src="./assets/filters/docs_platform-example.png" width="600" />
 - **Deck Compatibility**<br/><img src="./assets/filters/docs_deck-compat-example.png" width="600" />
-- **SteamOS Compatibility**<br/><img src="./assets/filters/docs_steamos-compat-example.png" width="600" />
+    <!-- - **SteamOS Compatibility**<br/><img src="./assets/filters/docs_steamos-compat-example.png" width="600" /> -->
+    <!-- - **Machine Compatibility**<br/><img src="./assets/filters/docs_steamos-compat-example.png" width="600" /> -->
+    <!-- - **Frame Compatibility**<br/><img src="./assets/filters/docs_steamos-compat-example.png" width="600" /> -->
 - **Review Score**<br/><img src="./assets/filters/docs_review-score-example.png" width="600" />
 - **Time Played**<br/><img src="./assets/filters/docs_time-played-example.png" width="600" />
 - **Size on Disk**<br/><img src="./assets/filters/docs_size-on-disk-example.png" width="600" />

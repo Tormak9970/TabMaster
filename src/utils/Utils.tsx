@@ -74,6 +74,11 @@ export const defaultTabsSettings: TabSettingsDictionary = {
         title: t('LibraryTab_GreatOnMachine', 'Great On Machine', true),
         position: 0,
     },
+    GreatOnFrame: {
+        id: 'GreatOnFrame',
+        title: t('LibraryTab_GreatOnFrame', 'Great On Frame', true),
+        position: 0,
+    },
     SteamOSCompatible: {
         id: 'SteamOSCompatible',
         title: t('LibraryTab_SteamOSCompatibleGames', 'SteamOS Compatible', true),
@@ -87,6 +92,11 @@ export const defaultTabsSettings: TabSettingsDictionary = {
     Installed: {
         id: 'Installed',
         title: t('LibraryTab_Installed', 'Installed', true),
+        position: 2,
+    },
+    ReadyToPlay: {
+        id: 'ReadyToPlay',
+        title: t('LibraryTab_ReadyToPlay', 'Ready to Play', true),
         position: 2,
     },
     Favorites: {
