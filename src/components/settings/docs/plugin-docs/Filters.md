@@ -14,6 +14,8 @@
     - Platform
     - Deck Compatibility
     - SteamOS Compatibility
+    - Machine Compatibility
+    - Frame Compatibility
     - Regex
     - Merge
     - Platform
@@ -206,10 +208,38 @@ Filters apps based on their Steam Deck compatability.
 `inverted` - If true, inverts the filtered apps (exclued apps are now included, and vis versa).
 
 **Behavior:**<br/>
-Filters apps based on their SteamOS Deck compatability.
+Filters apps based on their SteamOS compatability.
 
 **Example:**<br/>
 <img title="SteamOS Compat Example" src="https://raw.githubusercontent.com/tormak9970/TabMaster/master/assets/filters/docs_SteamOS-compat-example.png" />
+
+<br/>
+
+#### Machine Compatability
+
+**Options:**<br/>
+`compatability level` - The desired compatability level, either "Compatible", "Unsupported", or "Unkown".
+`inverted` - If true, inverts the filtered apps (exclued apps are now included, and vis versa).
+
+**Behavior:**<br/>
+Filters apps based on their Steam Machine compatability.
+
+**Example:**<br/>
+I don't have a machine to get a picture of this.
+
+<br/>
+
+#### Frame Compatability
+
+**Options:**<br/>
+`compatability level` - The desired compatability level, either "Compatible", "Unsupported", or "Unkown".
+`inverted` - If true, inverts the filtered apps (exclued apps are now included, and vis versa).
+
+**Behavior:**<br/>
+Filters apps based on their Frame compatability.
+
+**Example:**<br/>
+I don't have a Steam Frame to get a picture of this.
 
 <br/>
 

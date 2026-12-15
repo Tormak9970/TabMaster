@@ -2,7 +2,12 @@ import { Menu, MenuGroup, MenuItem } from '@decky/ui'
 import { Fragment } from 'react'
 import { presetKeys } from '../../presets/presets'
 import { SettingsManager, TabMasterManager } from '@state'
-import { compatCategoryToLabel, steamOSCompatCategoryToLabel } from '../filters/Filters'
+import {
+    compatCategoryToLabel,
+    steamFrameCompatCategoryToLabel,
+    steamMachineCompatCategoryToLabel,
+    steamOSCompatCategoryToLabel,
+} from '../filters/Filters'
 import { trans_string as t, getAppCategoryLabels } from '@utils'
 import { SteamPlatform } from '@types'
 
@@ -112,9 +117,41 @@ export const PresetMenuItems = ({ tabMasterManager, isMicroSDeckInstalled }: Pre
                         )
                     case 'steamos compatibility':
                         return (
-                            <MenuGroup label={t('LABEL_MACHINE_COMPAT_FILTER', 'SteamOS Compatibility')}>
+                            <MenuGroup label={t('LABEL_STEAMOS_COMPAT_FILTER', 'SteamOS Compatibility')}>
                                 {[0, 1, 2].map(level => {
                                     const tabName = steamOSCompatCategoryToLabel(level)
+                                    return (
+                                        <MenuItem
+                                            onClick={() => tabMasterManager.createPresetTab(presetName, tabName, level)}
+                                            {...getActionDescription(tabName)}
+                                        >
+                                            {tabName}
+                                        </MenuItem>
+                                    )
+                                })}
+                            </MenuGroup>
+                        )
+                    case 'machine compatibility':
+                        return (
+                            <MenuGroup label={t('LABEL_MACHINE_COMPAT_FILTER', 'Machine Compatibility')}>
+                                {[0, 1, 2].map(level => {
+                                    const tabName = steamMachineCompatCategoryToLabel(level)
+                                    return (
+                                        <MenuItem
+                                            onClick={() => tabMasterManager.createPresetTab(presetName, tabName, level)}
+                                            {...getActionDescription(tabName)}
+                                        >
+                                            {tabName}
+                                        </MenuItem>
+                                    )
+                                })}
+                            </MenuGroup>
+                        )
+                    case 'frame compatibility':
+                        return (
+                            <MenuGroup label={t('LABEL_FRAME_COMPAT_FILTER', 'Frame Compatibility')}>
+                                {[0, 1, 2].map(level => {
+                                    const tabName = steamFrameCompatCategoryToLabel(level)
                                     return (
                                         <MenuItem
                                             onClick={() => tabMasterManager.createPresetTab(presetName, tabName, level)}

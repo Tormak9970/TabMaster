@@ -1,5 +1,12 @@
 import { Fragment, createElement } from 'react'
-import { FilterIcons, FilterLabels, compatCategoryToLabel, steamOSCompatCategoryToLabel } from './Filters'
+import {
+    FilterIcons,
+    FilterLabels,
+    compatCategoryToLabel,
+    steamFrameCompatCategoryToLabel,
+    steamMachineCompatCategoryToLabel,
+    steamOSCompatCategoryToLabel,
+} from './Filters'
 import { MicroSDeckInterop } from '@lib'
 import {
     trans_string as t,
@@ -128,6 +135,26 @@ const SteamOSCompatFilterPreview = ({ filter }: FilterPreviewProps<'steamos comp
         <FilterPreviewGeneric
             filter={filter}
             displayData={steamOSCompatCategoryToLabel(filter.params.category)}
+            isInverted={filter.inverted}
+        />
+    )
+}
+
+const SteamMachineCompatFilterPreview = ({ filter }: FilterPreviewProps<'machine compatibility'>) => {
+    return (
+        <FilterPreviewGeneric
+            filter={filter}
+            displayData={steamMachineCompatCategoryToLabel(filter.params.category)}
+            isInverted={filter.inverted}
+        />
+    )
+}
+
+const SteamFrameCompatFilterPreview = ({ filter }: FilterPreviewProps<'frame compatibility'>) => {
+    return (
+        <FilterPreviewGeneric
+            filter={filter}
+            displayData={steamFrameCompatCategoryToLabel(filter.params.category)}
             isInverted={filter.inverted}
         />
     )
@@ -302,6 +329,10 @@ export const FilterPreview = ({ filter }: FilterPreviewProps<FilterType>) => {
                 return <DeckCompatFilterPreview filter={filter as TabFilterSettings<'deck compatibility'>} />
             case 'steamos compatibility':
                 return <SteamOSCompatFilterPreview filter={filter as TabFilterSettings<'steamos compatibility'>} />
+            case 'machine compatibility':
+                return <SteamMachineCompatFilterPreview filter={filter as TabFilterSettings<'machine compatibility'>} />
+            case 'frame compatibility':
+                return <SteamFrameCompatFilterPreview filter={filter as TabFilterSettings<'frame compatibility'>} />
             case 'review score':
                 return <ReviewScoreFilterPreview filter={filter as TabFilterSettings<'review score'>} />
             case 'time played':
