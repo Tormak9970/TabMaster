@@ -13,7 +13,7 @@ import React, { Fragment, useState, useMemo } from 'react'
 import { FaTag, FaTags, FaUser, FaListCheck, FaSteam, FaStar, FaFolder } from 'react-icons/fa6'
 import { FaUserFriends } from 'react-icons/fa'
 import { MdApps } from 'react-icons/md'
-import { IoGrid } from 'react-icons/io5'
+import { IoGrid, IoGridOutline } from 'react-icons/io5'
 import { IconType } from 'react-icons/lib'
 
 import {
@@ -22,7 +22,7 @@ import {
     steamMachineCompatCategoryToLabel,
     steamOSCompatCategoryToLabel,
 } from './Filters'
-import { TabMasterContextProvider, useTabMasterContext } from '@state'
+import { SettingsManager, TabMasterContextProvider, useTabMasterContext } from '@state'
 import { ModeMultiSelect } from '../multi-selects/ModeMultiSelect'
 import { EditMergeFilterModal } from '../modals/EditMergeFilterModal'
 import { MultiSelect } from '../multi-selects/MultiSelect'
@@ -114,6 +114,62 @@ const CollectionFilterOptions = ({
                     onChange={onChange}
                     TriggerIcon={IoGrid}
                     determineEntryIcon={getCollectionIcon}
+                />
+            }
+        />
+    )
+}
+
+/**
+ * The options for a local collection filter.
+ */
+const LocalCollectionFilterOptions = ({
+    index,
+    setContainingGroupFilters,
+    filter,
+    containingGroupFilters,
+}: FilterOptionsProps<'local collection'>) => {
+    const localCollectionDropdownOptions: SingleDropdownOption[] = Object.entries(
+        SettingsManager.getLocalCollections()
+    ).map(([id, localCollection]) => {
+        return {
+            label: localCollection.name,
+            data: id,
+        }
+    })
+
+    function onChange(data: SingleDropdownOption) {
+        const updatedFilter = { ...filter }
+        updatedFilter.params.id = data.data
+        updatedFilter.params.name = data.label as string
+        const updatedFilters = [...containingGroupFilters]
+        updatedFilters[index] = updatedFilter
+        setContainingGroupFilters(updatedFilters)
+    }
+
+    if (localCollectionDropdownOptions.length === 0) {
+        return (
+            <Field
+                label={t('LABEL_SELECTED_LOCAL_COLLECTION', 'Selected Local Collection')}
+                description={t(
+                    'MESSAGE_NO_LOCAL_COLLECTIONS',
+                    "You don't have any Local Collections yet. Create one from a game's context menu or in Tab Master's settings."
+                )}
+            />
+        )
+    }
+
+    return (
+        <Field
+            label={t('LABEL_SELECTED_LOCAL_COLLECTION', 'Selected Local Collection')}
+            description={
+                <ListSearchDropdown
+                    entryLabel={t('LABEL_LOCAL_COLLECTIONS', 'Local Collections')}
+                    rgOptions={localCollectionDropdownOptions}
+                    selectedOption={filter.params.id}
+                    onChange={onChange}
+                    TriggerIcon={IoGridOutline}
+                    determineEntryIcon={() => IoGridOutline}
                 />
             }
         />
@@ -1408,6 +1464,15 @@ export const FilterOptions = ({
                     <InstallFolderFilterOptions
                         index={index}
                         filter={filterCopy as TabFilterSettings<'install folder'>}
+                        containingGroupFilters={containingGroupFilters}
+                        setContainingGroupFilters={setContainingGroupFilters}
+                    />
+                )
+            case 'local collection':
+                return (
+                    <LocalCollectionFilterOptions
+                        index={index}
+                        filter={filterCopy as TabFilterSettings<'local collection'>}
                         containingGroupFilters={containingGroupFilters}
                         setContainingGroupFilters={setContainingGroupFilters}
                     />

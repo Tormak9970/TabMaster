@@ -2,7 +2,7 @@ import { definePlugin, RoutePatch, routerHook } from '@decky/api'
 import { TbLayoutNavbarExpand } from 'react-icons/tb'
 import { PluginController, MicroSDeckInterop } from '@lib'
 import { SettingsContextProvider, SettingsManager, TabMasterContextProvider, TabMasterManager } from '@state'
-import { patchLibrary, patchSettings } from '@patches'
+import { patchAppContextMenu, patchLibrary, patchSettings } from '@patches'
 import { MicroSDeck } from '@cebbinghaus/microsdeck'
 import { QuickAccessContent, QuickAccessTitleView } from './components/qam/QuickAccessContent'
 import { Fragment } from 'react'
@@ -38,6 +38,7 @@ declare global {
 export default definePlugin(() => {
     let libraryPatch: RoutePatch
     let settingsPatch: RoutePatch
+    let appContextMenuPatch: ReturnType<typeof patchAppContextMenu> | undefined
 
     const tabMasterManager = new TabMasterManager()
     PluginController.setup(tabMasterManager)
@@ -48,6 +49,7 @@ export default definePlugin(() => {
         await tabMasterManager.loadTabs()
         libraryPatch = patchLibrary(tabMasterManager)
         settingsPatch = patchSettings(tabMasterManager)
+        appContextMenuPatch ??= patchAppContextMenu()
     })
 
     routerHook.addRoute('/tab-master-settings', () => (
@@ -72,6 +74,7 @@ export default definePlugin(() => {
         onDismount: () => {
             routerHook.removePatch('/library', libraryPatch)
             routerHook.removePatch('/settings', settingsPatch)
+            appContextMenuPatch?.unpatch()
             routerHook.removeRoute('/tab-master-settings')
 
             loginUnregisterer.unregister()

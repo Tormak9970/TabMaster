@@ -19,6 +19,20 @@ const presetDefines = {
         }
     },
 
+    'local collection': (localCollectionId: string, localCollectionName: string) => {
+        return {
+            filters: [
+                {
+                    type: 'local collection',
+                    inverted: false,
+                    params: { id: localCollectionId, name: localCollectionName },
+                },
+            ],
+            filtersMode: 'and',
+            categoriesToInclude: IncludeCategories.games,
+        }
+    },
+
     'all games': () => {
         return {
             filters: [
