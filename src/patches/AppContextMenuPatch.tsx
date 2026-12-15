@@ -1,7 +1,6 @@
 import {
     afterPatch,
     Export,
-    fakeRenderComponent,
     findInReactTree,
     findInTree,
     findModuleByExport,
@@ -105,6 +104,18 @@ function patchMenuItems(menuItems: any[], appid: number) {
     spliceLocalCollectionsMenuGroup(menuItems, resolveAppId(menuItems, appid))
 }
 
+const findLibraryContextMenu = (modExport: Export) => {
+    if (modExport && modExport.toString && modExport?.toString()?.includes('GetCollectionManagementActions'))
+        return modExport
+}
+
+/**
+ * Game context menu component.
+ * TODO: Remove the `findModuleByExport` once the Nov 2026 beta hits stable
+ */
+export const LibraryContextMenu =
+    typeof findVar === 'function' ? findVar(findLibraryContextMenu) : (findModuleByExport(findLibraryContextMenu) as FC)
+
 /**
  * Patches the game context menu to add the local collections submenu.
  * Adapted from the SteamGridDB Decky plugin.
@@ -116,18 +127,8 @@ export function patchAppContextMenu() {
         unpatch: () => {},
     }
 
-    let LibraryContextMenu: any
-    try {
-        // TODO: once latest beta (Nov 2026) hits stable, only use findVar
-        LibraryContextMenu = fakeRenderComponent(
-            Object.values(
-                (typeof findVar === 'function' ? findVar : findModuleByExport)(
-                    (e: Export) => e?.toString && e.toString().includes('().LibraryContextMenu')
-                )
-            ).find(sibling => (sibling as any)?.toString().includes('navigator:')) as FC
-        ).type
-    } catch (e: any) {
-        LogController.raiseError(`Failed to find the game context menu to patch \n ${e?.message}`)
+    if (!LibraryContextMenu) {
+        LogController.raiseError(`Failed to find the game context menu to patch`)
 
         return patches
     }
@@ -197,6 +198,7 @@ export function patchAppContextMenu() {
         patches.outer?.unpatch()
         patches.inner?.unpatch()
         patches.extras.forEach(patch => patch?.unpatch())
+        patches.extras = []
     }
 
     return patches
