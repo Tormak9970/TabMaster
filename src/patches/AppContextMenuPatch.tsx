@@ -3,7 +3,6 @@ import {
     Export,
     findInReactTree,
     findInTree,
-    findModuleByExport,
     MenuGroup,
     MenuItem,
     Patch,
@@ -111,10 +110,8 @@ const findLibraryContextMenu = (modExport: Export) => {
 
 /**
  * Game context menu component.
- * TODO: Remove the `findModuleByExport` once the Nov 2026 beta hits stable
  */
-export const LibraryContextMenu =
-    typeof findVar === 'function' ? findVar(findLibraryContextMenu) : (findModuleByExport(findLibraryContextMenu) as FC)
+export const LibraryContextMenu = findVar(findLibraryContextMenu)
 
 /**
  * Patches the game context menu to add the local collections submenu.
