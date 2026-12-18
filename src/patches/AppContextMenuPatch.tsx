@@ -1,14 +1,4 @@
-import {
-    afterPatch,
-    Export,
-    findInReactTree,
-    findInTree,
-    MenuGroup,
-    MenuItem,
-    Patch,
-    findVar,
-} from '@decky/ui'
-import { FC } from 'react'
+import { afterPatch, Export, findInReactTree, findInTree, MenuGroup, MenuItem, Patch, findVar } from '@decky/ui'
 import { FaCheck } from 'react-icons/fa6'
 import { SettingsManager } from '@state'
 import { LogController } from '@lib'
