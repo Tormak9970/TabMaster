@@ -153,7 +153,7 @@ const LocalCollectionFilterOptions = ({
                 label={t('LABEL_SELECTED_LOCAL_COLLECTION', 'Selected Local Collection')}
                 description={t(
                     'MESSAGE_NO_LOCAL_COLLECTIONS',
-                    "You don't have any Local Collections yet. Create one from a game's context menu or in Tab Master's settings."
+                    "You don't have any Local Collections yet. Create one in Tab Master's settings."
                 )}
             />
         )
