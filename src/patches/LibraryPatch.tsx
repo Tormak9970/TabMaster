@@ -1,4 +1,13 @@
-import { afterPatch, findInReactTree, Patch, replacePatch, showContextMenu, wrapReactType } from '@decky/ui'
+import {
+    afterPatch,
+    findInReactTree,
+    findSP,
+    gamepadTabbedPageClasses,
+    Patch,
+    replacePatch,
+    showContextMenu,
+    wrapReactType,
+} from '@decky/ui'
 import { RoutePatch } from '@decky/api'
 import { ReactElement, useEffect, useState } from 'react'
 import { TabMasterManager, CustomTabContainer } from '@state'
@@ -30,6 +39,8 @@ export const patchLibrary = (tabMasterManager: TabMasterManager): RoutePatch => 
                 tabMasterManager.registerRerenderLibraryHandler(() => setRefresh(!refresh))
                 return innerPatch.unpatch()
             })
+
+            useEffect(preventLibraryPageHorizontalScroll, [])
 
             const isMicroSDeckInstalled = MicroSDeckInterop.isInstallOk(true)
 
@@ -170,6 +181,24 @@ export const patchLibrary = (tabMasterManager: TabMasterManager): RoutePatch => 
 
         return props
     })
+}
+
+/**
+ * Keeps the library page from scrolling sideways when switching tabs.
+ * The incoming tab slides in from the right and its focused app is focused before the slide ends.
+ * If that app is off screen, focusing it scrolls the page, which hides the left side of the page until the tab changes again.
+ * @returns A function that removes the listener.
+ */
+function preventLibraryPageHorizontalScroll() {
+    const spDocument = findSP().document
+    const resetScroll = (event: Event) => {
+        const target = event.target
+        if (!(target instanceof spDocument.defaultView!.HTMLElement) || target.scrollLeft === 0) return
+        if (target.querySelector(`.${gamepadTabbedPageClasses.TabHeaderRowWrapper}`)) target.scrollLeft = 0
+    }
+
+    spDocument.addEventListener('scroll', resetScroll, true)
+    return () => spDocument.removeEventListener('scroll', resetScroll, true)
 }
 
 /**
