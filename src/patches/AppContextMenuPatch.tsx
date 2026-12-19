@@ -45,6 +45,8 @@ function isCollectionMenuGroup(item: any) {
 }
 
 function spliceLocalCollectionsMenuGroup(children: any[], appid: number) {
+    if (Object.keys(SettingsManager.getLocalCollections()).length === 0) return
+
     const propertiesMenuItemIdx = children.findIndex(item =>
         findInReactTree(item, x => x?.onSelected && x.onSelected.toString().includes('AppProperties'))
     )

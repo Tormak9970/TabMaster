@@ -130,7 +130,7 @@
   "MESSAGE_DELETE_FILTER_CONFIRM": "Are you sure you want to delete this filter?",
   "LABEL_SELECTED_COLLECTION": "Selected Collection",
   "LABEL_SELECTED_LOCAL_COLLECTION": "Selected Local Collection",
-  "MESSAGE_NO_LOCAL_COLLECTIONS": "You don't have any Local Collections yet. Create one from a game's context menu or in Tab Master's settings.",
+  "MESSAGE_NO_LOCAL_COLLECTIONS": "You don't have any Local Collections yet. Create one in Tab Master's settings.",
   "LABEL_RESOLVED": "Resolved",
   "LABEL_FIX_MERGE_GROUP": "Fix Merge Group",
   "LABEL_INSERTED_CARD": "Inserted Card",
