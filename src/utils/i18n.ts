@@ -183,22 +183,30 @@ export const LANGS: Record<string, LanguageConfig> = {
     // },
 }
 
+const ZH_TW_ALIASES = new Set(['tchinese', 'zh-tw', 'zh_tw', 'zh-hant'])
+
+const normalizeLanguage = (lang: string): string => {
+    const lower = lang.toLowerCase()
+    return ZH_TW_ALIASES.has(lower) ? 'zh-tw' : lang
+}
+
 let cachedLang: string | undefined
 const getCurrentLanguage = (): string => {
     if (cachedLang) return cachedLang
 
-    const lang = window.LocalizationManager.m_rgLocalesToUse[0]
+    const raw = window.LocalizationManager.m_rgLocalesToUse[0] ?? 'en'
+    const lang = normalizeLanguage(raw)
     cachedLang = lang
     return lang
 }
 
 export const getCredits = (lang?: string) => {
-    if (lang) return LANGS[lang]?.credit
+    if (lang) return LANGS[normalizeLanguage(lang)]?.credit
     return LANGS[getCurrentLanguage()]?.credit
 }
 
 export const getLanguageName = (lang?: string): string => {
-    if (lang) return LANGS[lang]?.name
+    if (lang) return LANGS[normalizeLanguage(lang)]?.name
     return LANGS[getCurrentLanguage()]?.name
 }
 
